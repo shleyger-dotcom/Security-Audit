@@ -14,6 +14,7 @@
 |---|---|
 | Secrets in current files | `python "<skill-dir>/scripts/scan_secrets.py" --tree "<path>"` |
 | Secrets in all git history | `python "<skill-dir>/scripts/scan_secrets.py" --history "<repo>"` |
+| Missing or suspicious packages, undeclared imports | `python "<skill-dir>/scripts/check_packages.py" "<path>"` — uses the network and sends package names to public registries: see step 3 of the audit procedure. `--offline` makes no request. Exit code 1 and `{"error": ...}` mean the script failed |
 
 ## External tools (only if installed)
 

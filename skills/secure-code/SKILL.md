@@ -72,8 +72,13 @@ This skill has two modes:
    - The scanner prints `note:` lines for active `.secretsignore` globs and for files that it did not read. A broad glob (`*`, `src/*`, `*.py`) in a repository that the user did not write is a finding candidate. Copy the notes into "Not checked".
 2. Search for hidden characters with the Grep tool, pattern `[\x{202A}-\x{202E}\x{2066}-\x{2069}\x{E0000}-\x{E007F}]`. A match in source, config or prompt files is a finding candidate (see checklist section I).
 3. Search for internal addresses with the Grep tool, pattern `\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b|[\w-]+\.(internal|corp|lan|intranet)\b`. A match in frontend code, client responses or a public repository is a finding candidate (see checklist section E). The secret scanner does not look for these.
-4. Run the installed external scanners from [references/tools.md](references/tools.md) that match the stack.
-5. Scanner results are leads, not findings. Verify each result in step 5 of the audit procedure.
+4. Run the bundled package checker (Python 3.10+, no dependencies): `python "<skill-dir>/scripts/check_packages.py" "<target>"`. It reads the manifests as text and asks the public registries if each package exists. Package names leave the machine, so:
+   - Before the first run, tell the user that package names go to public registries. If the project is private or the user does not agree, run it with `--offline`.
+   - If the output lists a private index in `private_indexes`, the script does not send those names (dependency confusion risk). Use `--allow-public-lookup` only after the user agrees.
+   - A package with status `missing` is a finding candidate: an invented package (slopsquatting) or a private package. A package with `signals` (young name, one release, few downloads) is a finding candidate for typosquatting. An entry in `undeclared_imports` is an import that no manifest declares.
+   - Status `error` or `skipped` means "not checked". Copy it into "Not checked" in the report.
+5. Run the installed external scanners from [references/tools.md](references/tools.md) that match the stack.
+6. Scanner results are leads, not findings. Verify each result in step 5 of the audit procedure.
 
 ### Step 4 — Manual review
 
@@ -105,7 +110,7 @@ Set the confidence:
 2. Offer fixes, most severe first.
 3. When the user approves a fix, write a test that reproduces the attack. The test must fail before the fix.
 4. Apply the smallest fix that removes the cause.
-5. Run the test and show the result.
+5. Run the test and show the result. Mark each fix as `verified: <test name>` or `not run: <reason>`. Never write "fixed" for a fix that no test or command checked.
 
 ## Severity
 

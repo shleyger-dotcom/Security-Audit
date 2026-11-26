@@ -26,6 +26,7 @@ The plugin has two kinds of checks. A script does the first kind, and the result
 | Secret scan of files | Audit, `git commit` | Keys, tokens and passwords in the current files (see the list above) |
 | Secret scan of history | Audit (all history), `git push` (commits that are on no remote yet) | Secrets in old commits, also when the current file is clean |
 | Sensitive file names | Audit, `git commit` | `.env`, private keys, `*.tfstate`, database files and similar |
+| Package check | Audit | Packages that do not exist in the public registry (invented names, slopsquatting), young or unpopular packages, imports that no manifest declares |
 | New scan exceptions | `git commit` from Claude | A new `secret-scan: allow` comment or a change of `.secretsignore` |
 
 ### Checks by Claude during an audit
@@ -143,6 +144,17 @@ python skills/secure-code/scripts/scan_secrets.py --staged .      # staged chang
 ```
 
 Exit code 0 means no findings. Exit code 1 means findings or an error.
+
+### Package checker from the command line
+
+```
+python skills/secure-code/scripts/check_packages.py .            # ask the public registries
+python skills/secure-code/scripts/check_packages.py . --offline  # no network
+```
+
+The script reads manifests of PyPI, npm, crates.io, Go, RubyGems, Packagist, NuGet, Maven (Central and Google), pub.dev and Hex. It also lists Python and JS/TS imports that no manifest declares. The output is JSON.
+
+**Privacy:** the script sends package names to public registries. It does not send names when the project config shows a private index or registry (dependency confusion). Use `--offline` for a private project. It reads manifests as text and never runs project code. It checks at most 200 packages per run.
 
 ### False positives
 
