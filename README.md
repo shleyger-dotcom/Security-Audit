@@ -74,6 +74,13 @@ Run these commands inside Claude Code:
 /plugin install security-audit-rs@security-audit-rs
 ```
 
+Or run these commands in a system terminal (PowerShell, cmd, Git Bash, bash or zsh), one at a time:
+
+```
+claude plugin marketplace add shleyger-dotcom/Security-Audit
+claude plugin install security-audit-rs@security-audit-rs
+```
+
 To install from a local copy, give the folder path to the first command: `/plugin marketplace add C:\path\to\security-audit-rs`.
 
 Restart Claude Code after the install.
